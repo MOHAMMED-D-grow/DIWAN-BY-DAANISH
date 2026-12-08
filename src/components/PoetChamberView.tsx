@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect } from 'react';
 import { ArrowLeft, ExternalLink, BookOpen } from 'lucide-react';
 import { POET_PROFILE } from '../data/poet';
+import poetPortraitFallback from '../assets/images/portrait.jpeg';
 import {
   CalligraphicSignature,
   CornerFiligree,
@@ -14,35 +15,23 @@ interface PoetChamberViewProps {
   lightIntensity: number;
 }
 
-const POET_PORTRAIT_STORAGE_KEY = 'diwan_poet_custom_portrait_v1';
+const LEGACY_POET_PORTRAIT_STORAGE_KEY = 'diwan_poet_custom_portrait_v1';
 
 export const PoetChamberView: React.FC<PoetChamberViewProps> = ({
   onReturnToManuscript,
   darkMode,
   lightIntensity,
 }) => {
-  const [customPortrait] = useState<string | null>(() => {
-    try {
-      return typeof window !== 'undefined'
-        ? window.localStorage.getItem(POET_PORTRAIT_STORAGE_KEY)
-        : null;
-    } catch {
-      return null;
-    }
-  });
-
-  // Automatically synchronize the saved custom portrait to disk on local dev server
+  // Clear any legacy localStorage portrait override so all deployments render the bundled author photo
   useEffect(() => {
-    if (import.meta.env.DEV && customPortrait && customPortrait.startsWith('data:image')) {
-      fetch('/api/save-portrait', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ image: customPortrait }),
-      }).catch((err) => {
-        console.warn('Syncing portrait to disk:', err);
-      });
+    try {
+      if (typeof window !== 'undefined') {
+        window.localStorage.removeItem(LEGACY_POET_PORTRAIT_STORAGE_KEY);
+      }
+    } catch {
+      // Ignore storage access errors
     }
-  }, [customPortrait]);
+  }, []);
 
   const surfaceClass = darkMode ? 'parchment-dark' : 'parchment-light';
   const primaryInk = darkMode ? 'text-[#EDE0CC]' : 'text-[#1F150E]';
@@ -52,10 +41,7 @@ export const PoetChamberView: React.FC<PoetChamberViewProps> = ({
     ? 'border-[#C5A059]/25'
     : 'border-[#785937]/30';
 
-  const portraitSrc =
-    customPortrait && !customPortrait.startsWith('/src/assets/')
-      ? customPortrait
-      : POET_PROFILE.portraitUrl;
+  const portraitSrc = POET_PROFILE.portraitUrl;
 
   return (
     <section
@@ -135,10 +121,9 @@ export const PoetChamberView: React.FC<PoetChamberViewProps> = ({
                   alt={`Portrait of ${POET_PROFILE.penName} — Mohammed Daanish`}
                   referrerPolicy="no-referrer"
                   onError={(e) => {
-                    const fallback = `${import.meta.env.BASE_URL}images/portrait.jpeg`;
                     if (!e.currentTarget.dataset.fallbackApplied) {
                       e.currentTarget.dataset.fallbackApplied = 'true';
-                      e.currentTarget.src = fallback;
+                      e.currentTarget.src = poetPortraitFallback;
                     }
                   }}
                   className="w-full h-full object-cover object-center contrast-[1.03] brightness-[0.99] transition-transform duration-700 group-hover:scale-[1.015]"

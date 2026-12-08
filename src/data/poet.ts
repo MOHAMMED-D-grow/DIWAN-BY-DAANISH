@@ -1,5 +1,3 @@
-import daniPortrait from '../assets/images/portrait.jpeg';
-
 export interface PoetProfile {
   pageTitle: string;
   pageSubtitle: string;
@@ -37,7 +35,7 @@ export const POET_PROFILE: PoetProfile = {
   penName: 'Daanish',
   manuscriptPersona: 'Thus began the Confessions of Sir D. Everhart and the Tale of Princess Celestine Thornrose.',
   eraInscription: 'A Curse in 1575 - The LEAL Effect · Diwan by Daanish',
-  portraitUrl: daniPortrait || `${import.meta.env.BASE_URL}images/portrait.jpeg`,
+  portraitUrl: `${import.meta.env.BASE_URL}assets/aistudio/WhatsApp_Image_2026-10-15_at_2.03.50_PM_7d73fbd9.jpeg`,
   portraitCaption:
     'Mohammed Daanish Khan M N · Chronicler & Poet',
   biographyNote:
