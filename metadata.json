@@ -1,0 +1,6 @@
+{
+  "name": "Diwan by Daanish",
+  "description": "The literary archive and fictional universe of DIWAN BY DAANISH — A Curse in 1575: The Leal Effect, written by Daanish.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
